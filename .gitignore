@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Never commit extracted user data or key material
+*.db
+*.db-wal
+*.db-shm
+*.ldb
+*.log
+*.jsonl
+*.bin
+*.pkl
+output/
+harvest/
+*.local.*
+
+# local tool state (gh device id etc.)
+.local/

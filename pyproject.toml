@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doubaowork-forensics"
+version = "0.1.0"
+description = "Read-only local-forensics toolkit for DoubaoWork desktop data (IndexedDB sync cache + SQLCipher fork)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "doubaowork-forensics contributors"}]
+keywords = ["forensics", "sqlcipher", "indexeddb", "doubaowork", "dfindexeddb"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+]
+dependencies = ["pycryptodome>=3.20"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "dfindexeddb"]
+
+[project.scripts]
+dwb-forensics = "doubaowork_forensics.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
