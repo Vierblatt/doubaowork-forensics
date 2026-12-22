@@ -3,12 +3,12 @@ from Crypto.Cipher import AES
 from doubaowork_forensics import sqlcipher_kit as sk
 
 
-def make_page(enc_bytes: bytes, iv: bytes) -> bytes:
-    return AES.new(bytes(32), AES.MODE_CBC, iv).encrypt(enc_bytes)
+def make_page(enc_bytes: bytes, iv: bytes, key: bytes) -> bytes:
+    return AES.new(key, AES.MODE_CBC, iv).encrypt(enc_bytes)
 
 
-def encrypt_body(pt: bytes, iv: bytes) -> bytes:
-    return AES.new(bytes(32), AES.MODE_CBC, iv).encrypt(pt)
+def encrypt_body(pt: bytes, iv: bytes, key: bytes) -> bytes:
+    return AES.new(key, AES.MODE_CBC, iv).encrypt(pt)
 
 
 def test_derive_key_deterministic():
@@ -26,7 +26,8 @@ def test_valid_btree_page():
 
 def test_page_and_wal_roundtrip():
     salt = bytes(range(16))
-    key = sk.derive_key('x"' + "00" * 0 + "AB" * 32 + '"', salt)
+    passphrase = 'x"' + "AB" * 32 + '"'
+    key = sk.derive_key(passphrase, salt)
     ps = sk.PAGE_SIZE
     iv = bytes(range(16, 32))
     plain_pages = {}
@@ -42,10 +43,10 @@ def test_page_and_wal_roundtrip():
     enc = {}
     for pg, plain in plain_pages.items():
         if pg == 1:
-            stored = salt + encrypt_body(plain[16:4080], iv) + iv
+            stored = salt + encrypt_body(plain[16:4080], iv, key) + iv
             assert len(stored) == ps
         else:
-            stored = encrypt_body(plain[:4080], iv) + iv
+            stored = encrypt_body(plain[:4080], iv, key) + iv
         enc[pg] = stored
     db = b"".join(enc[p] for p in (1, 2, 3))
     score, k = sk.score_passphrase('x"' + "AB" * 32 + '"', db)
