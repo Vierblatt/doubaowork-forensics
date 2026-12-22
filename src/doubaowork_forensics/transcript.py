@@ -68,10 +68,13 @@ def message_body(m: dict) -> str:
     body = body or str(ex.get("tts_content") or "") or str(ex.get("brief") or "")
     if not (body and has_cjk(body)):
         return ""
-    moa = ""
+    raw_moa = None
     ext = ex.get("ext", {})
     if isinstance(ext, dict) and isinstance(ext.get("moa_task_"), str):
-        moa = format_moa_checklist(ext["moa_task_"])
+        raw_moa = ext["moa_task_"]
+    if raw_moa is None and isinstance(ex.get("moa_task_"), str):
+        raw_moa = ex["moa_task_"]
+    moa = format_moa_checklist(raw_moa) if raw_moa is not None else ""
     return body[:12000] + moa
 
 
